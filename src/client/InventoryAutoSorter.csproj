@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SPT 5.0's client loader (BepInEx 6) runs plugins on .NET 10 inside the native (IL2CPP) game. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>InventoryAutoSorter</AssemblyName>
+    <RootNamespace>InventoryAutoSorter</RootNamespace>
+    <DebugType>embedded</DebugType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <BepCore>$(SptPath)\BepInEx\core</BepCore>
+    <SptPlugins>$(SptPath)\BepInEx\plugins\sptushonka</SptPlugins>
+  </PropertyGroup>
+
+  <ItemGroup><ProjectReference Include="..\core\InventoryAutoSorter.Core.csproj" /></ItemGroup>
+
+  <ItemGroup>
+    <LoaderLibrary Include="BepInEx.Core;BepInEx.Unity.IL2CPP;0Harmony;Il2CppInterop.Runtime;Il2CppInterop.Common" />
+    <GameLibrary Include="Assembly-CSharp;Assembly-CSharp-firstpass;Comfort;Comfort.Unity;ItemComponent.Types;Diz.Binding;Sirenix.Serialization;Unity.TextMeshPro;Il2Cppmscorlib;Il2CppSystem;Il2CppSystem.Core" />
+    <GameLibrary Include="UnityEngine.CoreModule;UnityEngine.IMGUIModule;UnityEngine.InputLegacyModule;UnityEngine.TextRenderingModule;UnityEngine.UI;UnityEngine.UIModule" />
+    <Reference Include="@(LoaderLibrary)"><HintPath>$(BepCore)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="@(GameLibrary)"><HintPath>$(InteropPath)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTushonka.Reflection"><HintPath>$(SptPlugins)\SPTushonka.Reflection.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="RequireInterop" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(InteropPath)\Assembly-CSharp.dll')">
+    <Error Text="No game assemblies in $(InteropPath). Start the SPT 5.0 game once so BepInEx makes them, or pass -p:InteropPath=&lt;another SPT 5.0 install&gt;\BepInEx\interop." />
+  </Target>
+
+  <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <!-- The version is written once, in Plugin.cs. -->
+      <ModVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Plugin.cs')), 'Version = .([0-9.]+)').Groups[1].Value)</ModVersion>
+      <PackageRoot>$(MSBuildProjectDirectory)\..\..\release\Inventory-Auto-Sorter</PackageRoot>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath);$(OutputPath)InventoryAutoSorter.Core.dll;$(MSBuildProjectDirectory)\..\..\LICENSE.md" DestinationFolder="$(PackageRoot)\BepInEx\plugins\InventoryAutoSorter" />
+    <ZipDirectory SourceDirectory="$(PackageRoot)" DestinationFile="$(PackageRoot)-$(ModVersion).zip" Overwrite="true" />
+  </Target>
+
+</Project>

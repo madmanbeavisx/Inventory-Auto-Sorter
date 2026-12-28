@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- SPT 5.0 install used for reference assemblies. Override with: dotnet build -p:SptPath=D:\SPT5 -->
+    <SptPath Condition="'$(SptPath)' == ''">H:\SPT5</SptPath>
+    <!-- The game's assemblies, which BepInEx generates the first time the game starts. -->
+    <InteropPath Condition="'$(InteropPath)' == ''">$(SptPath)\BepInEx\interop</InteropPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,6 @@
+bin/
+obj/
+release/*
+!release/.gitkeep
+*.user
+docs/forge/

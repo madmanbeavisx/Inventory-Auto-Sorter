@@ -1,0 +1,44 @@
+# Inventory Auto Sorter
+
+Client mod for SPT 5.0 (BepInEx 6 plugin). You decide what each container collects, with ready-made presets, an in-game filter builder or `@` tags. One button then moves everything to its place.
+
+## Install
+
+Close the game and extract the zip into the SPT folder, the one with `EscapeFromTarkov.exe`. Nothing is needed on the server.
+
+## Use
+
+1. Right-click a container in the stash and choose Tag.
+2. Pick a preset from the list on the left, or click "Build a filter...", and save the tag.
+3. Press the green button next to the stash's sort button.
+
+The blue button or F8 opens the filter builder. The [guide](docs/guide.md) explains what moves, all presets and filters, sharing, pin and lock, and settings.
+
+## How it works
+
+- `SortPlanner` decides where items belong. Locked containers are neither a source nor a destination. Items leave a container that does not want them, or for a better one.
+- `SortProgress` decides what to try next: other containers, then the loose stash, then a second chance at the end.
+- `OrganizeRun` carries out each step with the game's own quick move, one move at a time.
+- The game refuses tags over 16 characters in `TagComponent.Set`. `TagLimit` switches that check off in memory at startup, only if the code looks exactly as expected. Otherwise the limit stays and the mod says so in the log.
+
+## Layout
+
+- `src/core/` - filters, presets and sort planning, without game code. Tests: `dotnet test tests/core`
+- `src/client/` - the plugin. Build: `dotnet build src/client -c Release` (`-p:SptPath=...`, default `H:\SPT5`)
+  - `Game/` reads the inventory and carries out moves, `Patches/` hooks, `UI/` buttons, preset list and filter builder
+- `src/core/Data/categories.json` - English handbook category names of SPT 5.0, so that shared filters work in every language
+- `docs/guide.md` - player guide
+- `release/Inventory-Auto-Sorter-<version>.zip` - extract into the folder with `EscapeFromTarkov.exe`
+
+## Changes
+
+- **0.3.0** - items that don't match their container's filter are taken out, into another container or the loose stash. A mistake in a filter shows an alert that names the container; sorting goes on, and that container keeps its items. "Did not fit" no longer counts items that are already in a suitable container. Used in the game on 2026-12-28: 1068 items, 35 tagged containers, no errors. The typo alert has not been seen in the game yet.
+- **0.2.2** - locked containers are left alone: nothing goes in or out. Not released on its own.
+- **0.2.1** - tags over 16 characters can be saved. Confirmed in the game (SPT 5.0.0) on 2026-12-28.
+- **0.2.0** - first version for SPT 5.0.
+
+The tag style follows SPT-InventoryOrganizingFeatures; no code was taken from it.
+
+## License
+
+[MIT](LICENSE.md)
