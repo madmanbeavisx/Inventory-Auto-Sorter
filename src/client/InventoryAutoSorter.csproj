@@ -35,6 +35,8 @@
     </PropertyGroup>
     <Copy SourceFiles="$(TargetPath);$(OutputPath)InventoryAutoSorter.Core.dll;$(MSBuildProjectDirectory)\..\..\LICENSE.md" DestinationFolder="$(PackageRoot)\BepInEx\plugins\InventoryAutoSorter" />
     <ZipDirectory SourceDirectory="$(PackageRoot)" DestinationFile="$(PackageRoot)-$(ModVersion).zip" Overwrite="true" />
+    <!-- "dotnet build -c Release -p:VirusTotal=true" also uploads the zip to VirusTotal. -->
+    <Exec Condition="'$(VirusTotal)' == 'true'" Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)\..\..\..\Release-Tools\Submit-VirusTotal.ps1&quot; &quot;$(PackageRoot)-$(ModVersion).zip&quot;" />
   </Target>
 
 </Project>
