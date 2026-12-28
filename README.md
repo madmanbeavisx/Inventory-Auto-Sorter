@@ -1,5 +1,7 @@
 # Inventory Auto Sorter
 
+![Inventory Auto Sorter: loose loot moves into cases tagged Meds, Ammo, and Food and drink](docs/images/title.png)
+
 Client mod for SPT 5.0 (BepInEx 6 plugin). You decide what each container collects, with ready-made presets, an in-game filter builder or `@` tags. One button then moves everything to its place.
 
 ## Install
