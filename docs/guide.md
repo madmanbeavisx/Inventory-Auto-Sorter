@@ -28,10 +28,20 @@ The mod looks for items in these places:
 |---|---|
 | Loose in your stash | Yes |
 | Inside a container with a sorting tag | Yes |
-| Your backpack and pockets | Yes, can be switched off |
-| Your rig | No, can be switched on |
-| Inside a container without a sorting tag | No |
+| Your backpack, rig and pockets | Yes, can be switched off |
+| Backpacks and rigs in your stash, and bags inside bags | Yes, can be switched off |
+| Inside a case without a sorting tag | No |
 | Inside a locked container | No |
+
+### Backpacks and rigs
+
+Without a sorting tag, a backpack or rig is unpacked: everything in it that a container collects goes there. The rest stays in the bag, and the message says how many items that were. Their names are in the log.
+
+**To keep a bag packed**, such as a rig that is ready for your next raid, lock it. To keep only a few items in it, pin those.
+
+**You can tag backpacks and rigs like a case.** With a sorting tag, a bag collects what its filter says, also while you wear it. A rig tagged for ammo and meds is filled at every sort, and items that don't match are taken out. The Tag button isn't there during a raid.
+
+If you play with Fika, bag tags are not sent to other players, so they don't need this mod.
 
 ### What happens inside tagged containers
 
@@ -181,7 +191,8 @@ Press **F12** in the game and open Inventory Auto Sorter.
 |---|---|
 | Unload backpack | On |
 | Unload pockets | On |
-| Unload rig | Off |
+| Unload rig | On |
+| Unpack bags in stash | On |
 | Organize key | None |
 | Filter builder key | F8 |
 
@@ -191,6 +202,12 @@ Your own presets are in `BepInEx/config/InventoryAutoSorter/presets.json`. Back 
 
 **"… did not fit"**
 The containers that collect the item were full, had no free space in its shape, or don't allow that kind of item. A medicine case refuses food, whatever its tag says.
+
+**"… left in bags: no open container collects them"**
+None of your tagged containers matches these items, or the ones that do are locked. `BepInEx/LogOutput.log` lists the items. Tag a container for them.
+
+**My rig is not unloaded**
+Versions before 0.4.0 had this switched off, and your settings file keeps that. Press F12 and switch on "Unload rig".
 
 **An item doesn't move**
 Check that it isn't pinned or locked, and that it isn't inside a container without a tag. Then open the filter builder and see whether the item is in the list of matches.

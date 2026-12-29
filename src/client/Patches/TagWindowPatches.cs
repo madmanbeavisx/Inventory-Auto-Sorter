@@ -13,18 +13,21 @@ internal sealed class TagWindowShownPatch : ModulePatch
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(EditTagWindow), nameof(EditTagWindow.Show),
         [typeof(TagComponent)]);
 
-    // Before the window fills its text box, which would cut off a tag that is over the limit.
-    [PatchPrefix]
-    private static void Prefix(EditTagWindow __instance) => Plugin.Guarded("Preparing the tag window", () =>
-    {
-        if (__instance.IsReally<EditTagWindow>()) __instance._tagInput.characterLimit = TagLimit.Current;
-    });
-
+    // After the game's own code: Show itself sets the limit of the text box back to 16.
     [PatchPostfix]
-    private static void Postfix(EditTagWindow __instance, TagComponent tagComponent) => Plugin.Guarded("Opening the preset list", () =>
+    private static void Postfix(EditTagWindow __instance, TagComponent tagComponent)
     {
-        if (__instance.IsReally<EditTagWindow>()) Plugin.Host.TagWindowShown(__instance, tagComponent.Item);
-    });
+        Plugin.Guarded("Raising the limit of the tag window", () =>
+        {
+            if (!__instance.IsReally<EditTagWindow>()) return;
+            __instance._tagInput.characterLimit = TagLimit.Current;
+            __instance.TagTextChange(__instance._tagInput.text ?? ""); // the counter still says 16
+        });
+        Plugin.Guarded("Opening the preset list", () =>
+        {
+            if (__instance.IsReally<EditTagWindow>()) Plugin.Host.TagWindowShown(__instance, tagComponent.Item);
+        });
+    }
 }
 
 /// <summary>Turns @sl and @ml in a saved tag into the game's own pin and lock.</summary>

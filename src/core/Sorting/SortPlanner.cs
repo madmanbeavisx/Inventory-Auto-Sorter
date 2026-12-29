@@ -5,7 +5,8 @@ namespace InventoryAutoSorter.Core.Sorting;
 /// <param name="ContainerId">The sorting container the item is in now, or null.</param>
 /// <param name="Locked">The item must stay where it is.</param>
 /// <param name="Cells">Grid cells the item takes up.</param>
-public sealed record SortItem(string Id, ItemFacts Facts, string ContainerId, bool Locked, int Cells);
+/// <param name="InBag">The item is in a backpack, a rig or the pockets.</param>
+public sealed record SortItem(string Id, ItemFacts Facts, string ContainerId, bool Locked, int Cells, bool InBag = false);
 
 /// <summary>A container that collects items.</summary>
 /// <param name="Locked">Nothing goes in or out.</param>
@@ -32,6 +33,10 @@ public static class SortPlanner
             .OrderByDescending(x => x.Move.Eject).ThenByDescending(x => x.Item.Cells)
             .Select(x => x.Move).ToList();
     }
+
+    /// <summary>Items that stay in a bag because no open container collects them.</summary>
+    public static IReadOnlyList<SortItem> Unclaimed(IEnumerable<SortItem> items, IReadOnlyList<SortTarget> targets) =>
+        items.Where(i => i.InBag && !i.Locked && targets.All(t => t.Id != i.Id && (t.Locked || !t.Filter.Match(i.Facts).IsMatch))).ToList();
 
     /// <summary>A filter with a mistake matches too little, which must not empty the container.</summary>
     static bool MayTakeFrom(SortTarget container) => !container.Locked && container.Filter.Errors.Count == 0;

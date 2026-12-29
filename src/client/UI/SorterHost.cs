@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI;
@@ -22,6 +23,7 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
     GridSortPanel _panel;
     InventoryController _controller;
     OrganizeRun _run;
+    int _unclaimed;
     Item _lockItem;
     EItemPinLockState _lockState;
     float _lockAt;
@@ -83,6 +85,9 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
             }
             _run = new OrganizeRun(_controller, scan, SortPlanner.Plan(scan.Sortable, scan.Targets));
             Plugin.Log.LogInfo($"Organizing {scan.Sortable.Count} items into {scan.Targets.Count} containers.");
+            var unclaimed = SortPlanner.Unclaimed(scan.Sortable, scan.Targets);
+            _unclaimed = unclaimed.Count;
+            if (_unclaimed > 0) Plugin.Log.LogInfo($"Left in bags, no open container collects them: {string.Join(", ", unclaimed.Select(i => i.Facts.Name))}");
         });
     }
 
@@ -120,6 +125,7 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
         string result = run.Moved == 1 ? "Moved 1 item." : $"Moved {run.Moved} items.";
         if (run.TakenOut > 0) result += $" {run.TakenOut} taken out to your stash.";
         if (run.DidNotFit > 0) result += $" {run.DidNotFit} did not fit.";
+        if (_unclaimed > 0) result += $" {_unclaimed} left in bags: no open container collects them.";
         Plugin.Log.LogInfo($"{result} {run.Error}");
         if (run.Error != null) Warn($"{result} {run.Error}"); else Tell(result);
     }

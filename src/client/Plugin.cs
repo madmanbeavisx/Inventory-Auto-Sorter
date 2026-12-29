@@ -14,11 +14,12 @@ namespace InventoryAutoSorter;
 
 [BepInPlugin(Guid, Name, Version)]
 [BepInDependency("com.sptushonka.core")]
+[BepInDependency(BagTags.FikaGuid, BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
     public const string Guid = "com.inventoryautosorter.client";
     public const string Name = "Inventory Auto Sorter";
-    public const string Version = "0.3.0";
+    public const string Version = "0.4.0";
 
     internal static new ManualLogSource Log { get; private set; }
     internal static SorterSettings Settings { get; private set; }
@@ -36,6 +37,7 @@ public class Plugin : BasePlugin
         Host = AddComponent<SorterHost>();
 
         Guarded("Raising the tag limit", TagLimit.Raise);
+        Guarded("Making backpacks and rigs taggable", BagTags.Enable);
         new SortPanelShownPatch().Enable();
         new TagWindowShownPatch().Enable();
         new TagWindowSavedPatch().Enable();

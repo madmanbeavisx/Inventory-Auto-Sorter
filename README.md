@@ -34,6 +34,7 @@ The blue button or F8 opens the filter builder. The [guide](docs/guide.md) expla
 
 ## Changes
 
+- **0.4.0** - backpacks and rigs are unpacked: the ones you wear, the ones in your stash, and bags inside bags. "Unload rig" is now on for new installs. Backpacks and rigs can be tagged, and collect items while worn too. The result says how many items stayed in bags because no container collects them. Tags over 16 characters can also be typed by hand; before, only a preset could insert them, because the game sets the limit of the text box each time the tag window opens. Playtested in the game (SPT 5.0.1) without problems. Typing long tags by hand has not been confirmed in the game yet.
 - **0.3.0** - items that don't match their container's filter are taken out, into another container or the loose stash. A mistake in a filter shows an alert that names the container; sorting goes on, and that container keeps its items. "Did not fit" no longer counts items that are already in a suitable container. Used in the game on 2026-12-28: 1068 items, 35 tagged containers, no errors. The typo alert has not been seen in the game yet.
 - **0.2.2** - locked containers are left alone: nothing goes in or out. Not released on its own.
 - **0.2.1** - tags over 16 characters can be saved. Confirmed in the game (SPT 5.0.0) on 2026-12-28.

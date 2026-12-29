@@ -17,6 +17,9 @@ internal static class NativeObjects
         o != null && o.Pointer != System.IntPtr.Zero && IL2CPP.il2cpp_class_is_assignable_from(
             Il2CppClassPointerStore<T>.NativeClassPtr, IL2CPP.il2cpp_object_get_class(o.Pointer));
 
+    /// <summary>A backpack or a rig.</summary>
+    public static bool IsBag(this Item item) => item.IsReally<Backpack>() || item.IsReally<Vest>();
+
     public static TagComponent Tag(this Item item)
     {
         var components = item.Components;
