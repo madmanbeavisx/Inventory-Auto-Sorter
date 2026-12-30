@@ -3,6 +3,7 @@ using System.Linq;
 using EFT.InventoryLogic;
 using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes;
+using InventoryAutoSorter.Core.Sorting;
 
 namespace InventoryAutoSorter.Game;
 
@@ -19,6 +20,22 @@ internal static class NativeObjects
 
     /// <summary>A backpack or a rig.</summary>
     public static bool IsBag(this Item item) => item.IsReally<Backpack>() || item.IsReally<Vest>();
+
+    /// <summary>True for everything the player wears or carries, at any depth.</summary>
+    public static bool IsCarried(this Item item) => item.Above().TakeWhile(i => !i.IsReally<Stash>()).Any(i => i.IsReally<InventoryEquipment>());
+
+    /// <summary>Everything the item lies in, nearest first.</summary>
+    public static IEnumerable<Item> Above(this Item item) => Ancestry.Of(item, ParentOf, i => i.Id);
+
+    /// <summary>True for gear in one of the player's equipment slots, such as a helmet, a weapon or a rig.</summary>
+    public static bool IsWorn(this Item item) => ParentOf(item).IsReally<InventoryEquipment>();
+
+    /// <summary>Gear the player wears, or an item lying in something they carry. Parts of a weapon or armor are neither.</summary>
+    public static bool CanBePinnedOnPlayer(this Item item) => item?.CurrentAddress != null
+        && (item.IsWorn() || (item.CurrentAddress.TryCast<GridItemAddress>() != null && item.IsCarried()));
+
+    /// <summary>Null for the topmost item, which the game gives as its own parent.</summary>
+    static Item ParentOf(Item item) => item.CurrentAddress is { } address && !address.IsReally<OwnerItself>() ? address.Container?.ParentItem : null;
 
     public static TagComponent Tag(this Item item)
     {

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using BepInEx.Unity.IL2CPP.Configuration;
 using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI;
@@ -20,6 +21,7 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
     readonly StashButtons _buttons = new();
     readonly TagHelper _tagHelper = new();
     readonly FilterBuilder _builder = new();
+    readonly SettingsMenu _menu = new();
     GridSortPanel _panel;
     InventoryController _controller;
     OrganizeRun _run;
@@ -27,8 +29,9 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
     Item _lockItem;
     EItemPinLockState _lockState;
     float _lockAt;
+    bool _builderAsked;
 
-    bool StashOpen => _panel != null && _panel.gameObject.activeInHierarchy && _controller != null;
+    internal bool StashOpen => _panel != null && _panel.gameObject.activeInHierarchy && _controller != null;
 
     [HideFromIl2Cpp]
     internal void StashShown(GridSortPanel panel, InventoryController controller)
@@ -60,6 +63,10 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
         if (!StashOpen) return;
         Plugin.Guarded("Opening the filter builder", () => _builder.Open(Scan(), filter, useOnContainer));
     }
+
+    /// <summary>Waits for the next frame, because the F12 menu can't be closed while it is being drawn.</summary>
+    [HideFromIl2Cpp]
+    internal void OpenBuilderFromMenu() => _builderAsked = true;
 
     [HideFromIl2Cpp]
     InventoryScan Scan() => new(_controller, Plugin.Settings, Plugin.Presets);
@@ -95,10 +102,19 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
     {
         if (_run != null) ContinueRun();
         if (_lockItem != null && Time.unscaledTime >= _lockAt) ApplyLock();
-        if (!StashOpen) { _builder.Close(); return; }
+        if (!StashOpen) { _builder.Close(); _builderAsked = false; return; }
+        if (_builderAsked)
+        {
+            _builderAsked = false;
+            _menu.Close();
+            OpenBuilder();
+            return;
+        }
         if (_builder.IsOpen || _tagHelper.IsOpen) return;
-        if (Pressed(Plugin.Settings.OrganizeKey.Value)) Organize();
-        else if (Pressed(Plugin.Settings.BuilderKey.Value)) OpenBuilder();
+        bool organize = Pressed(Plugin.Settings.OrganizeKey.Value), build = Pressed(Plugin.Settings.BuilderKey.Value);
+        // In the F12 menu, a key press is the player choosing a new key.
+        if ((!organize && !build) || _menu.IsOpen) return;
+        if (organize) Organize(); else OpenBuilder();
     }
 
     void OnGUI()
@@ -137,12 +153,14 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
         _lockItem = null;
         Plugin.Guarded("Locking the item", () =>
         {
+            // The game has no pin or lock for items the player carries. The sort reads the tag itself.
+            if (item.IsCarried()) return;
             if (item.PinLockState != _lockState) ItemUiContext.Instance.SetPinLockState(item, _lockState);
         });
     }
 
     [HideFromIl2Cpp]
-    static bool Pressed(KeyCode key) => key != KeyCode.None && Input.GetKeyDown(key);
+    static bool Pressed(KeyboardShortcut keys) => keys.IsDown();
 
     [HideFromIl2Cpp]
     static void Tell(string text) => NotificationManager.DisplayMessageNotification(text, ENotificationDurationType.Default,

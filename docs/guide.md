@@ -29,19 +29,35 @@ The mod looks for items in these places:
 | Loose in your stash | Yes |
 | Inside a container with a sorting tag | Yes |
 | Your backpack, rig and pockets | Yes, can be switched off |
+| Your secure container | No, can be switched on |
 | Backpacks and rigs in your stash, and bags inside bags | Yes, can be switched off |
-| Inside a case without a sorting tag | No |
+| Inside a case without a sorting tag | Only if a tagged container lies in it |
 | Inside a locked container | No |
 
 ### Backpacks and rigs
 
 Without a sorting tag, a backpack or rig is unpacked: everything in it that a container collects goes there. The rest stays in the bag, and the message says how many items that were. Their names are in the log.
 
-**To keep a bag packed**, such as a rig that is ready for your next raid, lock it. To keep only a few items in it, pin those.
+**To keep a bag packed:** if you are wearing it, right-click it and choose Pin. If it lies in your stash, lock it. To keep only a few items in a bag, pin those.
 
 **You can tag backpacks and rigs like a case.** With a sorting tag, a bag collects what its filter says, also while you wear it. A rig tagged for ammo and meds is filled at every sort, and items that don't match are taken out. The Tag button isn't there during a raid.
 
 If you play with Fika, bag tags are not sent to other players, so they don't need this mod.
+
+### What stays on you
+
+After a raid you can keep part of what you carry. There are several ways, and you can combine them:
+
+- **Pin a single item.** Right-click it in your rig, pockets, backpack or secure container, or in a case inside those, and choose **Pin**. Only that item stays; everything around it is still sorted. It stays until you unpin it, also after later raids.
+- **Pin what you wear.** Right-click any gear you are wearing, such as your helmet, armor, weapon, rig or backpack, and choose **Pin**. Pinning a rig, backpack or secure container also keeps everything in it. Other worn gear is never sorted, pinned or not; there the pin is only a mark. A pin has no effect while the gear lies in your stash, and counts again when you put it back on.
+- **Leave kinds of items on you.** Press F12 and choose them under "Leave on me": meds, ammo, magazines, grenades, food and drink, keys, money, or everything that was not found in raid. You can add a filter of your own. This covers your rig, pockets and secure container. Your backpack is still emptied, unless you switch on "Also leave these in my backpack".
+- **Switch off a place** under "Sort items from" in the F12 menu.
+
+Your secure container is not sorted unless you switch it on.
+
+If your own filter has a mistake, you get a message and everything in those places stays on you until you fix it.
+
+The game itself only has pins for the stash. Pins on items you carry are remembered by this mod on your PC, in `BepInEx/config/InventoryAutoSorter/pinned.json`. A pin belongs to that one item, so a new medkit of the same kind is not pinned. For that, use "Leave on me".
 
 ### What happens inside tagged containers
 
@@ -54,6 +70,20 @@ Items are taken out first, which makes room for the ones that belong there. If y
 
 A container whose filter has a mistake keeps all its items. The same goes for quest, hideout and wishlist filters when the game hasn't loaded that information yet.
 
+### Cases inside a bigger case
+
+You can keep tagged cases, such as an ammo case, a plate case and a meds case, inside a bigger one, such as a THICC item case. They are filled wherever they are, also several layers deep.
+
+| The bigger case | What happens |
+|---|---|
+| Has no tag | Its loose items go to the tagged containers that collect them. Everything else stays in it. |
+| Has a sorting tag | The cases inside it are filled first. It takes what matches its own filter and doesn't fit in them. |
+| Is locked | Nothing moves in it or in the cases inside it. |
+
+If you want the bigger case to be filled first, give it a fill order, such as `#:1`.
+
+The bigger case itself stays where it is, and so do the tagged cases inside it. A case in which nothing is tagged stays closed.
+
 ### What always stays
 
 These always stay where they are:
@@ -61,13 +91,13 @@ These always stay where they are:
 - pinned and locked items
 - quest items
 - containers with a sorting tag
-- bags that hold a tagged or locked container
+- bags and cases that hold a tagged or locked container
 - loose items that no container collects
 
 ### When several containers want the same item
 
 1. Containers with a fill order go first, lowest number first (`#:1`, `#:2`).
-2. Then the container with the narrowest filter. A name beats a caliber, and a small category beats a large one.
+2. Then the container with the narrowest filter. A name beats a caliber, and a small category beats a large one. A case inside another one always goes before the case around it.
 3. If that one is full or can't hold the item, the next one is tried.
 
 Large items are placed before small ones.
@@ -174,7 +204,7 @@ Several `@o` tags on one container are alternatives. A tag can have up to 500 ch
 
 ## Pin and lock
 
-These use the game's own pin and lock. You can set them with the buttons beside the tag window, or type them in the tag:
+In your stash, these use the game's own pin and lock. For items you carry, see [What stays on you](#what-stays-on-you). You can set them with the buttons beside the tag window, or type them in the tag:
 
 | Tag | Effect |
 |---|---|
@@ -187,14 +217,27 @@ A container that you lock from the game's own menu is left alone too. If you loc
 
 Press **F12** in the game and open Inventory Auto Sorter.
 
-| Setting | Default |
-|---|---|
-| Unload backpack | On |
-| Unload pockets | On |
-| Unload rig | On |
-| Unpack bags in stash | On |
-| Organize key | None |
-| Filter builder key | F8 |
+| Setting | Default | What it does |
+|---|---|---|
+| **Actions** | | |
+| Open filter builder | | Closes this menu and opens the filter builder. Your stash must be open. |
+| Reset these settings to default | | Resets everything in this table. Your tags and presets stay. |
+| **Keys** | | |
+| Sort now | Not set | Does the same as the green button |
+| Open filter builder | F8 | Does the same as the blue button |
+| **Leave on me** | | |
+| Meds, Ammo, Magazines, Grenades, Food and drink, Keys, Money | Off | These stay in your rig, pockets and secure container |
+| Not found in raid | Off | Only loot is sorted; what you brought stays |
+| Items matching my own filter | Empty | The same text as in a tag, without `@o`, such as `p:Meds; n:salewa` |
+| Also leave these in my backpack | Off | Your backpack follows the choices above too |
+| **Sort items from** | | |
+| My backpack | On | The backpack you are wearing |
+| My rig | On | The rig you are wearing |
+| My pockets | On | |
+| My secure container | Off | |
+| Backpacks and rigs in my stash | On | Includes bags inside bags |
+
+To change a key, click it and press the new key or a combination, such as Ctrl + F8. The keys work while your stash is open.
 
 Your own presets are in `BepInEx/config/InventoryAutoSorter/presets.json`. Back that file up if you reinstall.
 
@@ -207,7 +250,7 @@ The containers that collect the item were full, had no free space in its shape, 
 None of your tagged containers matches these items, or the ones that do are locked. `BepInEx/LogOutput.log` lists the items. Tag a container for them.
 
 **My rig is not unloaded**
-Versions before 0.4.0 had this switched off, and your settings file keeps that. Press F12 and switch on "Unload rig".
+Versions before 0.4.0 had this switched off, and your settings file keeps that. Press F12 and switch on "My rig".
 
 **An item doesn't move**
 Check that it isn't pinned or locked, and that it isn't inside a container without a tag. Then open the filter builder and see whether the item is in the list of matches.

@@ -10,7 +10,8 @@ public sealed record SortItem(string Id, ItemFacts Facts, string ContainerId, bo
 
 /// <summary>A container that collects items.</summary>
 /// <param name="Locked">Nothing goes in or out.</param>
-public sealed record SortTarget(string Id, CompiledFilter Filter, int? Order, bool Locked = false);
+/// <param name="OuterId">The nearest sorting container around this one, or null.</param>
+public sealed record SortTarget(string Id, CompiledFilter Filter, int? Order, bool Locked = false, string OuterId = null);
 
 /// <summary>An item to move, with the containers to try, best first.</summary>
 /// <param name="Eject">The item does not belong in its container and leaves it even when no other one has room.</param>
@@ -47,9 +48,37 @@ public static class SortPlanner
         return new PlannedMove(item.Id, BetterPlaces(item, open), Eject: home != null && !belongs, Settled: belongs);
     }
 
-    static List<string> BetterPlaces(SortItem item, IReadOnlyList<SortTarget> targets) => targets
-        .Select(t => (t.Id, t.Order, Match: t.Filter.Match(item.Facts)))
+    static List<string> BetterPlaces(SortItem item, IReadOnlyList<SortTarget> targets) => InnerFirst(targets
+        .Select(t => (Target: t, Match: t.Filter.Match(item.Facts)))
         .Where(t => t.Match.IsMatch)
-        .OrderBy(t => t.Order ?? int.MaxValue).ThenByDescending(t => t.Match.Specificity)
+        .OrderBy(t => t.Target.Order ?? int.MaxValue).ThenByDescending(t => t.Match.Specificity)
+        .Select(t => t.Target).ToList(), targets)
         .Select(t => t.Id).TakeWhile(id => id != item.ContainerId).ToList();
+
+    /// <summary>
+    /// Puts containers before the one they lie in. Otherwise a case that accepts the same items would keep
+    /// them, and even take them out of the case inside it. Only a fill order goes before that.
+    /// </summary>
+    static List<SortTarget> InnerFirst(List<SortTarget> ranked, IReadOnlyList<SortTarget> all)
+    {
+        if (ranked.All(t => t.OuterId == null)) return ranked;
+        var outerOf = all.ToDictionary(t => t.Id, t => t.OuterId);
+        var result = new List<SortTarget>();
+        foreach (var target in ranked) Add(target);
+        return result;
+
+        void Add(SortTarget target)
+        {
+            if (result.Contains(target)) return;
+            foreach (var inner in ranked.Where(t => t.Order == target.Order && LiesIn(t, target.Id))) Add(inner);
+            result.Add(target);
+        }
+
+        bool LiesIn(SortTarget inner, string outerId)
+        {
+            for (string id = inner.OuterId; id != null; id = outerOf.GetValueOrDefault(id))
+                if (id == outerId) return true;
+            return false;
+        }
+    }
 }
