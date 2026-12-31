@@ -17,12 +17,13 @@ internal sealed class OrganizeRun(InventoryController controller, InventoryScan 
 {
     static readonly TimeSpan FrameBudget = TimeSpan.FromMilliseconds(8);
 
-    readonly SortProgress _progress = new(plan);
+    readonly SortProgress _progress = new(plan, new ItemLimits(scan.Sortable, scan.Targets));
     Il2CppSystem.Threading.Tasks.Task<IResult> _pending;
 
     public int Moved => _progress.Moved;
     public int TakenOut => _progress.TakenOut;
     public int DidNotFit => _progress.DidNotFit;
+    public int OverLimit => _progress.OverLimit;
     public string Error { get; private set; }
     public bool Finished => Error != null || (_pending == null && _progress.Current == null);
 

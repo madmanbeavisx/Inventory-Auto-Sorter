@@ -94,7 +94,7 @@ internal sealed class InventoryScan
                 var filter = compiler.Compile(tag.Filter);
                 string name = LocalizationExtensions.LocalizedName(container) ?? "";
                 TagProblems.AddRange(filter.Errors.Select(e => new TagProblem(name, container.Tag().Name, e)));
-                Targets.Add(new SortTarget(container.Id, filter, tag.Filter.Order, locked, outerId));
+                Targets.Add(new SortTarget(container.Id, filter, tag.Filter.Order, locked, outerId, id => container.Allows(Items[id]), container.GridCells()));
                 Containers[container.Id] = container;
             }
             FindTargets(container.DirectItems(), compiler, locked, tag.IsOrganizer ? container.Id : outerId);

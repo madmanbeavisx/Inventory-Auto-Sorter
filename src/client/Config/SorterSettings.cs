@@ -15,7 +15,7 @@ namespace InventoryAutoSorter.Config;
 internal sealed class SorterSettings
 {
     // The menu lists categories by alphabet, so the buttons come first.
-    const string Actions = "Actions", Keys = "Keys", Leave = "Leave on me", Sources = "Sort items from";
+    const string Actions = "Actions", Keys = "Keys", Leave = "Leave on me", Sources = "Sort items from", Rules = "Sorting rules";
 
     readonly ConfigFile _cfg;
     readonly Dictionary<CarriedKind, ConfigEntry<bool>> _kinds = [];
@@ -28,6 +28,7 @@ internal sealed class SorterSettings
     public ConfigEntry<bool> FromPockets { get; }
     public ConfigEntry<bool> FromSecure { get; }
     public ConfigEntry<bool> FromStashBags { get; }
+    public ConfigEntry<bool> KeepTogether { get; }
     public ConfigEntry<bool> LeaveInBackpack { get; }
     public ConfigEntry<string> LeaveFilter { get; }
 
@@ -55,6 +56,9 @@ internal sealed class SorterSettings
             "Pin items you want to keep in it.");
         FromStashBags = Bind("Sorting", "Unpack bags in stash", true, Sources, "Backpacks and rigs in my stash",
             "Includes bags inside bags. Lock a bag to keep it packed.");
+
+        KeepTogether = Bind("Sorting", "Keep same items together", false, Rules, "Keep the same items together",
+            "When several containers have the same filter, all copies of an item go into one of them if they fit. Other items may change containers to make room.");
 
         foreach (var kind in CarriedKind.All)
             _kinds[kind] = Bind("Leave on me", kind.Key, false, Leave, kind.Key, kind.Help + " Stays in your rig, pockets and secure container.");

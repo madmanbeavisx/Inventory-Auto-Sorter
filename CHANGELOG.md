@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 (2026-12-31)
+
+**New**
+- **Limit how many of the same item a container keeps.** Add `max:1` to a tag for one of each, or set "At most" in the filter builder under More. Extra ones are taken out, and go to another container that collects them or to your stash. For a Streamer item case: `@o all|max:1|#:1;`
+- **Keep the same items together** (F12, off by default): when several containers have the same filter, such as three junk boxes for barter items, all copies of an item go into one of them if they fit. Other items change containers to make room.
+
+**Changed**
+- Items that a container can't hold at all, such as food in a medicine case, are no longer tried and no longer counted as "did not fit".
+- The result says how many items were not moved because a container already has enough of them.
+
+Your saved settings, tags and presets are kept.
+
 ## 0.5.0 (2026-12-30)
 
 **New**

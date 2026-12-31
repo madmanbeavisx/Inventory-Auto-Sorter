@@ -4,9 +4,14 @@ using InventoryAutoSorter.Core.Presets;
 namespace InventoryAutoSorter.Core.Filters;
 
 /// <summary>Whether an item passed, and how closely the filter describes it.</summary>
-public readonly record struct FilterMatch(bool IsMatch, int Specificity)
+/// <param name="Limit">How many of this item a container keeps, or null for any number.</param>
+public readonly record struct FilterMatch(bool IsMatch, int Specificity, int? Limit = null)
 {
     public static readonly FilterMatch No = new(false, 0);
+
+    /// <summary>The limit when several alternatives match: any of them may let the item in.</summary>
+    internal static int? MostGenerous(IEnumerable<FilterMatch> matches) =>
+        matches.Select(m => m.Limit ?? int.MaxValue).DefaultIfEmpty(int.MaxValue).Max() is var most && most < int.MaxValue ? most : null;
 }
 
 /// <summary>A filter that is ready to test items.</summary>
@@ -20,8 +25,11 @@ public sealed class CompiledFilter
     /// <summary>Problems to show the player. A rule with a problem matches nothing.</summary>
     public IReadOnlyList<string> Errors { get; }
 
-    public FilterMatch Match(ItemFacts item) =>
-        _rules.Select(r => r(item)).Where(m => m.IsMatch).OrderByDescending(m => m.Specificity).FirstOrDefault(FilterMatch.No);
+    public FilterMatch Match(ItemFacts item)
+    {
+        var hits = _rules.Select(r => r(item)).Where(m => m.IsMatch).ToList();
+        return hits.Count == 0 ? FilterMatch.No : new FilterMatch(true, hits.Max(m => m.Specificity), FilterMatch.MostGenerous(hits));
+    }
 }
 
 /// <summary>
@@ -45,24 +53,28 @@ public sealed class FilterCompiler(CategoryCatalog categories, Func<string, Pres
     Func<ItemFacts, FilterMatch> CompileRule(IReadOnlyList<Term> terms, List<string> errors, IReadOnlyList<string> openPresets)
     {
         int before = errors.Count;
-        var tests = terms.Where(t => t.Kind is not (TermKind.All or TermKind.Order))
+        var tests = terms.Where(t => t.Kind is not (TermKind.All or TermKind.Order or TermKind.Limit))
             .Select(t => (Term: t, Test: CompileTerm(t, errors, openPresets))).ToList();
         if (errors.Count > before) return null;
 
         var excluded = tests.Where(t => t.Term.Negated).Select(t => t.Test).ToList();
         var required = tests.Where(t => !t.Term.Negated).GroupBy(t => t.Term.Kind).Select(g => g.Select(t => t.Test).ToList()).ToList();
 
+        int? ownLimit = terms.Where(t => t.Kind == TermKind.Limit).Select(t => (int?)t.Number).Min();
+
         return item =>
         {
             if (excluded.Any(test => test(item).IsMatch)) return FilterMatch.No;
-            int specificity = excluded.Count > 0 ? 1 : 0;
+            int specificity = (excluded.Count > 0 ? 1 : 0) + (ownLimit != null ? 5 : 0);
+            int? presetLimit = null;
             foreach (var alternatives in required)
             {
                 var hits = alternatives.Select(test => test(item)).Where(m => m.IsMatch).ToList();
                 if (hits.Count == 0) return FilterMatch.No;
                 specificity += hits.Max(m => m.Specificity);
+                if (FilterMatch.MostGenerous(hits) is { } limit) presetLimit = Math.Min(limit, presetLimit ?? limit);
             }
-            return new FilterMatch(true, specificity);
+            return new FilterMatch(true, specificity, ownLimit ?? presetLimit);
         };
     }
 

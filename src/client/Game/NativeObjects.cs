@@ -46,6 +46,16 @@ internal static class NativeObjects
         return null;
     }
 
+    /// <summary>The size of all grids together.</summary>
+    public static int GridCells(this CompoundItem container) => container.Grids.Sum(g => g.GridWidth * g.GridHeight);
+
+    /// <summary>
+    /// Whether the container is made for this kind of item. A medicine case refuses food, for example.
+    /// Says nothing about free space.
+    /// </summary>
+    public static bool Allows(this CompoundItem container, Item item) =>
+        container.Grids.Any(g => ItemFilterExtension.CheckItemFilter(g.Filters, item));
+
     /// <summary>Items lying directly in the container's grids, in reading order.</summary>
     public static IEnumerable<Item> DirectItems(this CompoundItem container)
     {

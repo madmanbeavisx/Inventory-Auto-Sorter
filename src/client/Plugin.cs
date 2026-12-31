@@ -20,7 +20,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "com.inventoryautosorter.client";
     public const string Name = "Inventory Auto Sorter";
-    public const string Version = "0.5.0";
+    public const string Version = "0.6.0";
 
     internal static new ManualLogSource Log { get; private set; }
     internal static SorterSettings Settings { get; private set; }

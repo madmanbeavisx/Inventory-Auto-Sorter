@@ -12,7 +12,7 @@ internal static class TestItems
     public static ItemFacts Item(string name, string category, string caliber = "", bool fir = false,
         bool quest = false, bool hideout = false, bool wishlist = false, double value = 0) => new()
     {
-        Name = name, ShortName = name, Caliber = caliber, FoundInRaid = fir, NeededForQuest = quest,
+        Name = name, ShortName = name, TemplateId = name, Caliber = caliber, FoundInRaid = fir, NeededForQuest = quest,
         NeededForHideout = hideout, Wishlisted = wishlist, ValuePerSlot = value,
         CategoryIds = Catalog.WithParents(Catalog.Resolve(category).Single()),
     };

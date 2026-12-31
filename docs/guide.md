@@ -102,6 +102,18 @@ These always stay where they are:
 
 Large items are placed before small ones.
 
+### Keeping the same items together
+
+If you have several containers with the same filter, such as three junk boxes for barter items, copies of one item can end up spread over all of them. To prevent that, press F12 and switch on **Keep the same items together** under "Sorting rules".
+
+- Each item gets one container: the one that already holds the most of it, if all copies can fit there.
+- Other items move to one of the other containers to make room. If the containers are full, some one-cell items go to the loose space in your stash for a moment, so keep a few cells free there.
+- If all copies don't fit in one container, they go into as few as possible.
+- Pinned items stay, and the other copies come to them. Locked containers and fill order work as usual.
+- Containers are treated as equal when they have the same filter and the same fill order. Items with a limit, such as `max:1`, are not gathered.
+
+The first sort can move many items, and there is no undo. The mod doesn't rearrange the inside of a container, so in nearly full ones some copies can stay apart because the free cells have the wrong shape. Sorting again, or using the game's own sort button on the container first, can help.
+
 ## Presets
 
 | Preset | Collects |
@@ -182,7 +194,22 @@ Other text in the tag, such as a name for the case, is left alone.
 | `p:Meds` | A preset |
 | `all` | Everything |
 | `!` before a part | Not this |
+| `max:1` | At most this many of the same item, see [Limits](#limits) |
 | `#:1` | Fill order of the container |
+
+### Limits
+
+`max:1` keeps one of each item in the container, `max:2` keeps two of each, and so on. In the filter builder it's **At most**, on the **More** tab.
+
+- Extra ones that are already inside are taken out. They go to another container that collects them, or to the loose space in your stash.
+- Pinned items stay first of all, then items found in raid. An item that is already inside is not swapped for a better one.
+- A stack counts as one item. Weapons of the same model count as the same item, whatever parts they have.
+- The limit belongs to its rule. `@o Meds|max:3; @o Barter|max:1;` keeps three of each medical item and one of each barter item. If an item passes several rules, the highest limit counts.
+- A limit in a preset works too. A limit written next to the preset, as in `p:Meds|max:2`, replaces it.
+
+**One of each in a Streamer item case:** use `@o all|max:1|#:1;`. The case itself only allows its own collectibles, so `all` is enough. `#:1` fills it before your barter containers; without it, those take the items first.
+
+### Category names
 
 Category names are the ones from the in-game handbook. Common short names work too: Meds, Stims, Barter, Mags, Mods, Guns, Rigs, Helmets, Plates, Scopes, Cases and Keycards.
 
@@ -200,6 +227,8 @@ Several `@o` tags on one container are alternatives. A tag can have up to 500 ch
 | Bolts and screws from any category | `@o n:bolts\|n:screw;` |
 | Food, plus any item on my wishlist | `@o Provisions; @o wishlist;` |
 | Fill this ammo case before the others | `@o Ammo\|#:1;` |
+| One of each collectible in a Streamer item case | `@o all\|max:1\|#:1;` |
+| Two of every key | `@o Keys\|max:2;` |
 | A junk box for the rest | `@o all;` |
 
 ## Pin and lock
@@ -236,6 +265,8 @@ Press **F12** in the game and open Inventory Auto Sorter.
 | My pockets | On | |
 | My secure container | Off | |
 | Backpacks and rigs in my stash | On | Includes bags inside bags |
+| **Sorting rules** | | |
+| Keep the same items together | Off | See [Keeping the same items together](#keeping-the-same-items-together) |
 
 To change a key, click it and press the new key or a combination, such as Ctrl + F8. The keys work while your stash is open.
 
@@ -244,7 +275,10 @@ Your own presets are in `BepInEx/config/InventoryAutoSorter/presets.json`. Back 
 ## Troubleshooting
 
 **"… did not fit"**
-The containers that collect the item were full, had no free space in its shape, or don't allow that kind of item. A medicine case refuses food, whatever its tag says.
+The containers that collect the item were full or had no free space in its shape.
+
+**"… not moved: a container already has enough of them"**
+The filter has a limit such as `max:1`, and no other container collects the item.
 
 **"… left in bags: no open container collects them"**
 None of your tagged containers matches these items, or the ones that do are locked. `BepInEx/LogOutput.log` lists the items. Tag a container for them.
@@ -253,7 +287,7 @@ None of your tagged containers matches these items, or the ones that do are lock
 Versions before 0.4.0 had this switched off, and your settings file keeps that. Press F12 and switch on "My rig".
 
 **An item doesn't move**
-Check that it isn't pinned or locked, and that it isn't inside a container without a tag. Then open the filter builder and see whether the item is in the list of matches.
+Check that the container can hold it: a medicine case refuses food, whatever its tag says. Check that it isn't pinned or locked, and that it isn't inside a container without a tag. Then open the filter builder and see whether the item is in the list of matches.
 
 **"There is no category called …"**
 The tag has a typo. The message names the container. Sorting still runs for all your other containers; a rule with a mistake matches nothing, and that container keeps its items until you fix it. Pick the category in the filter builder instead.

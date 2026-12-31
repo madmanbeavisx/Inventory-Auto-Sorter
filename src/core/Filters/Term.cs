@@ -2,14 +2,14 @@ using System.Globalization;
 
 namespace InventoryAutoSorter.Core.Filters;
 
-public enum TermKind { All, Category, Caliber, Name, Preset, FoundInRaid, Need, MinValue, MaxValue, Order, Invalid }
+public enum TermKind { All, Category, Caliber, Name, Preset, FoundInRaid, Need, MinValue, MaxValue, Order, Limit, Invalid }
 
 /// <summary>One part of a rule, such as <c>Medication</c>, <c>!n:GPU</c> or <c>value&gt;20000</c>.</summary>
 public sealed record Term(TermKind Kind, string Value = "", bool Negated = false)
 {
     public const string Quest = "quest", Hideout = "hideout", Wishlist = "wishlist";
 
-    /// <summary>The number in a value or order term.</summary>
+    /// <summary>The number in a value, order or limit term.</summary>
     public double Number => double.Parse(Value, CultureInfo.InvariantCulture);
 
     public static Term Parse(string text)
@@ -36,6 +36,8 @@ public sealed record Term(TermKind Kind, string Value = "", bool Negated = false
         if (After(body, "p:", out value)) return WithText(TermKind.Preset, value, negated, text);
         if (After(body, "#:", out value))
             return int.TryParse(value, out int order) && !negated ? new Term(TermKind.Order, order.ToString()) : Bad(text);
+        if (After(body, "max:", out value))
+            return int.TryParse(value, out int most) && most > 0 && !negated ? new Term(TermKind.Limit, most.ToString()) : Bad(text);
         if (After(body, "value", out value))
         {
             var kind = value.StartsWith('>') ? TermKind.MinValue : value.StartsWith('<') ? TermKind.MaxValue : TermKind.Invalid;
@@ -55,6 +57,7 @@ public sealed record Term(TermKind Kind, string Value = "", bool Negated = false
         TermKind.MinValue => "value>" + Value,
         TermKind.MaxValue => "value<" + Value,
         TermKind.Order => "#:" + Value,
+        TermKind.Limit => "max:" + Value,
         _ => Value,
     };
 

@@ -90,7 +90,7 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
                 Warn("Every container with a sorting tag is locked, so there is nowhere to put items.");
                 return;
             }
-            _run = new OrganizeRun(_controller, scan, SortPlanner.Plan(scan.Sortable, scan.Targets));
+            _run = new OrganizeRun(_controller, scan, SortPlanner.Plan(scan.Sortable, scan.Targets, Plugin.Settings.KeepTogether.Value));
             Plugin.Log.LogInfo($"Organizing {scan.Sortable.Count} items into {scan.Targets.Count} containers.");
             var unclaimed = SortPlanner.Unclaimed(scan.Sortable, scan.Targets);
             _unclaimed = unclaimed.Count;
@@ -141,6 +141,7 @@ public sealed class SorterHost(IntPtr pointer) : MonoBehaviour(pointer)
         string result = run.Moved == 1 ? "Moved 1 item." : $"Moved {run.Moved} items.";
         if (run.TakenOut > 0) result += $" {run.TakenOut} taken out to your stash.";
         if (run.DidNotFit > 0) result += $" {run.DidNotFit} did not fit.";
+        if (run.OverLimit > 0) result += $" {run.OverLimit} not moved: a container already has enough of them.";
         if (_unclaimed > 0) result += $" {_unclaimed} left in bags: no open container collects them.";
         Plugin.Log.LogInfo($"{result} {run.Error}");
         if (run.Error != null) Warn($"{result} {run.Error}"); else Tell(result);

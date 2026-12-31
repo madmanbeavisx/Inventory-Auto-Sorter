@@ -39,6 +39,7 @@ internal sealed class GameFacts
         bool raid = item.SpawnedInSession;
         return new ItemFacts
         {
+            TemplateId = template,
             Name = LocalizationExtensions.LocalizedName(item) ?? "",
             ShortName = LocalizationExtensions.LocalizedShortName(item) ?? "",
             CategoryIds = _handbook.CategoriesOf(template),

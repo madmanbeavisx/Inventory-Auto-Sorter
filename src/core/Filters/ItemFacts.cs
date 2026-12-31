@@ -3,6 +3,8 @@ namespace InventoryAutoSorter.Core.Filters;
 /// <summary>What filters may ask about an item. The client fills this in from the game.</summary>
 public sealed record ItemFacts
 {
+    /// <summary>The same for all items of one kind.</summary>
+    public string TemplateId { get; init; } = "";
     public string Name { get; init; } = "";
     public string ShortName { get; init; } = "";
     /// <summary>The item's handbook category and all categories above it.</summary>

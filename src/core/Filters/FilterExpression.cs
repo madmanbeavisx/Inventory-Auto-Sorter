@@ -3,7 +3,7 @@ namespace InventoryAutoSorter.Core.Filters;
 /// <summary>
 /// The text form of a filter. Rules are separated by <c>;</c> and an item needs to pass one of them.
 /// Inside a rule, terms are separated by <c>|</c>: terms of one kind are alternatives, and every kind
-/// that is used must pass.
+/// that is used must pass. A limit says how many of the same item a container keeps.
 /// </summary>
 public sealed record FilterExpression(IReadOnlyList<IReadOnlyList<Term>> Rules)
 {

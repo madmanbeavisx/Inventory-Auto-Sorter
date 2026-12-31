@@ -26,7 +26,7 @@ internal sealed class FilterBuilder
     Action<string> _useOnContainer;
     FilterDraft _draft;
     int _tab;
-    string _name = "", _search = "", _newName = "", _min = "", _max = "", _message = "";
+    string _name = "", _search = "", _newName = "", _min = "", _max = "", _most = "", _message = "";
     Vector2 _presetScroll, _pageScroll, _matchScroll;
 
     string _previewed;
@@ -70,6 +70,7 @@ internal sealed class FilterBuilder
     {
         _min = Limit(TermKind.MinValue);
         _max = Limit(TermKind.MaxValue);
+        _most = Limit(TermKind.Limit);
         string Limit(TermKind kind) => _draft.Current.Terms.FirstOrDefault(t => t.Kind == kind)?.Value ?? "";
     }
 
@@ -296,7 +297,12 @@ internal sealed class FilterBuilder
         _min = Amount(new Rect(r.x, y, 200, Row), "More than", _min, TermKind.MinValue);
         _max = Amount(new Rect(r.x + 300, y, 200, Row), "Less than", _max, TermKind.MaxValue);
 
-        y += Row + 20;
+        y += Row + 16;
+        GUI.Label(new Rect(r.x, y, r.width, 24), "How many of the same item a container keeps (1 = one of each)", Theme.Dim);
+        y += 30;
+        _most = Amount(new Rect(r.x, y, 200, Row), "At most", _most, TermKind.Limit, "No limit");
+
+        y += Row + 16;
         GUI.Label(new Rect(r.x, y, r.width, 24), "Start from another preset", Theme.Dim);
         y += 30;
         const int columns = 3;
@@ -319,11 +325,11 @@ internal sealed class FilterBuilder
         }
     }
 
-    string Amount(Rect r, string label, string text, TermKind kind)
+    string Amount(Rect r, string label, string text, TermKind kind, string hint = "20000 or 20k")
     {
         GUI.Label(new Rect(r.x, r.y, 84, r.height), label, Theme.Label);
-        string typed = Theme.TextBox(new Rect(r.x + 84, r.y, r.width - 40, r.height), text, "20000 or 20k");
-        if (typed != text) _message = _draft.Current.SetText(kind, typed) ? "" : $"\"{typed}\" is not an amount.";
+        string typed = Theme.TextBox(new Rect(r.x + 84, r.y, r.width - 40, r.height), text, hint);
+        if (typed != text) _message = _draft.Current.SetText(kind, typed) ? "" : $"\"{typed}\" is not an amount that can be used here.";
         return typed;
     }
 
@@ -373,7 +379,9 @@ internal sealed class FilterBuilder
         var hits = _items.Where(i => compiled.Match(i).IsMatch).ToList();
         _matchCount = hits.Count;
         _matches = hits.GroupBy(i => i.Name).OrderBy(g => g.Key)
-            .Select(g => g.Count() > 1 ? $"{g.Key} (x{g.Count()})" : g.Key).ToList();
+            .Select(g => g.Count() == 1 ? g.Key : $"{g.Key} (x{g.Count()}{LimitOf(g.First())})").ToList();
         _matchScroll = Vector2.zero;
+
+        string LimitOf(ItemFacts item) => compiled.Match(item).Limit is { } most ? $", keeps {most}" : "";
     }
 }
