@@ -60,7 +60,7 @@ internal sealed class FilterBuilder
     void Edit(Preset preset)
     {
         _name = preset.Name;
-        _draft = new FilterDraft(preset.Filter);
+        _draft = new FilterDraft(preset.Filter, _categories.Canonical);
         (_message, _previewed) = ("", null);
         GUIUtility.keyboardControl = 0;
         ReadLimits();

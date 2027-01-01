@@ -52,10 +52,13 @@ public sealed class FilterDraft
 {
     readonly List<RuleDraft> _rules;
 
-    public FilterDraft(string text)
+    /// <param name="categoryName">Gives the usual spelling of a category, so that the builder shows it as chosen.</param>
+    public FilterDraft(string text, Func<string, string> categoryName = null)
     {
-        _rules = FilterExpression.Parse(text).Rules.Select(r => new RuleDraft(r)).ToList();
+        _rules = FilterExpression.Parse(text).Rules.Select(r => new RuleDraft(r.Select(Respell).Distinct())).ToList();
         if (_rules.Count == 0) _rules.Add(new RuleDraft([]));
+
+        Term Respell(Term t) => t.Kind == TermKind.Category && categoryName != null ? t with { Value = categoryName(t.Value) } : t;
     }
 
     public int RuleCount => _rules.Count;

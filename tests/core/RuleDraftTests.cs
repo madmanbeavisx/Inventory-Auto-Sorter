@@ -67,4 +67,10 @@ public class RuleDraftTests
         d.Current.Cycle(TermKind.Name, "!bolts");
         Assert.Equal("n:bolts", d.ToString());
     }
+    [Fact] public void Builder_shows_a_damaged_ammo_category_as_chosen()
+    {
+        var draft = new FilterDraft("919mm|9×19mm|!Factory|n:919mm", TestItems.Catalog.Canonical);
+        Assert.Equal(Choice.Wanted, draft.Current.StateOf(TermKind.Category, "9x19mm"));
+        Assert.Equal("9x19mm|!Factory|n:919mm", draft.ToString());
+    }
 }

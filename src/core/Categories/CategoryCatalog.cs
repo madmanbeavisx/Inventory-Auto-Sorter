@@ -14,6 +14,9 @@ public sealed class CategoryCatalog
     /// <summary>Separates a parent from a child where a name is used twice: "Mechanical keys>Factory".</summary>
     public const char PathSeparator = '>';
 
+    /// <summary>Stands in ammo names such as "9×19mm". The game drops it from a tag when the tag is saved.</summary>
+    const char Times = '×';
+
     static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Medical"] = "Medication", ["Medicine"] = "Medication", ["Meds"] = "Medication",
@@ -92,27 +95,35 @@ public sealed class CategoryCatalog
         var exact = Find(c => Named(c, term));
         if (exact.Count > 0) return exact;
         if (Aliases.TryGetValue(term, out var full)) return Find(c => Named(c, full));
-        return term.Length < 3 ? [] : Find(c => c.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || DisplayName(c.Id).Contains(term, StringComparison.OrdinalIgnoreCase));
+        return term.Length < 3 ? [] : Find(c => Typed(c.Name).Contains(Typed(term), StringComparison.OrdinalIgnoreCase)
+            || Typed(DisplayName(c.Id)).Contains(Typed(term), StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>The shortest text that means exactly this category.</summary>
     public string TermFor(string id) => _terms.TryGetValue(id, out string term) ? term : _terms[id] = FindTerm(id);
 
+    /// <summary>The usual spelling of a term that means one category. Any other term stays as it is.</summary>
+    public string Canonical(string term) => Resolve(term) is [var only] ? TermFor(only) : term;
+
     string FindTerm(string id)
     {
         var c = _byId[id];
-        string term = c.Name;
+        string term = Typed(c.Name);
         for (var up = c; !(Resolve(term) is [var only] && only == id);)
         {
             if (!_byId.TryGetValue(up.Parent ?? "", out up)) return id;
-            term = up.Name + PathSeparator + term;
+            term = Typed(up.Name) + PathSeparator + term;
         }
         return term;
     }
 
-    bool Named(Category c, string name) => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
-        || DisplayName(c.Id).Equals(name, StringComparison.OrdinalIgnoreCase);
+    bool Named(Category c, string name) => IsSpelled(c.Name, name) || IsSpelled(DisplayName(c.Id), name);
+
+    /// <summary>"9×19mm" is also found as "9x19mm", and as "919mm" in tags that lost the sign.</summary>
+    static bool IsSpelled(string name, string typed) => Typed(name).Equals(Typed(typed), StringComparison.OrdinalIgnoreCase)
+        || (name.Contains(Times) && name.Replace(Times.ToString(), "").Equals(typed, StringComparison.OrdinalIgnoreCase));
+
+    static string Typed(string name) => name.Replace(Times, 'x');
 
     bool HasPath(Category c, string[] path)
     {

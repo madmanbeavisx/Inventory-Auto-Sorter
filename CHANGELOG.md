@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 (2027-01-01)
+
+**Fixed**
+- Ammo categories with a "×" in their name, such as 9×19mm, work in tags. The sign got lost when the tag was saved, so sorting said "There is no category called "919mm"". Tags saved that way work again without changes. You can type them with a plain x: `@o 9x19mm;`
+
 ## 0.6.0 (2026-12-31)
 
 **New**
